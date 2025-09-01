@@ -195,7 +195,7 @@ void sort_items(vector<Item> &items)
 }
 void print_items(vector<Item> items)
 {
-    int net_worth_sum = 0;
+    double net_worth_sum = 0;
     for (size_t i = 0; i < items.size(); i++) {
         cout << i + 1 << ". " << items[i] << endl;
         net_worth_sum += items[i].getPrice();
