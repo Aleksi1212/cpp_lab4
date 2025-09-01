@@ -42,7 +42,6 @@ istream &operator>>(istream &in, Item &item)
         cout << "Enter item information in json format: ";
         string json_item_str;
         getline(in, json_item_str);
-
         
         /*
             Check if valid json format, if not then ask user to enter json again
@@ -95,7 +94,7 @@ istream &operator>>(istream &in, Item &item)
             trim_start_end(key_val_str); // Trim white space from start and enb
             remove_char(key_val_str, '"'); // Remove all quotes
 
-            // Verify json string
+            // Verify key_val has a colon, if not the error
             size_t col_pos = key_val_str.find(':');
             if (col_pos == string::npos) {
                 in.setstate(ios::failbit);
