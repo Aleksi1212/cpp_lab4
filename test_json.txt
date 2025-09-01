@@ -1,4 +1,6 @@
 { "Na:me","Di:ced chicken", "Weight":350, "Price":5.30, "Count": 1 }
-{ "Name":"some ,cool name, yass", "Weight":400, "Price":5.69, "Count": 5 }
+{ "Name":"some ,cool name, yass", "Weight":400, "Price":5.69, "Count": 5 
 { "Name":"item 67", "Weight":90, "Price":1.89, "Count": 3 }
 { "Name":"ite,m 67, ;boiboiboib,boiboiloool, aa", "Weight":90, "Price":1.89, "Count": 3 }
+
+{ "Name" "test item "Name:", "Weight": 20, "Price": 90, "Count": 1}
