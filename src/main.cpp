@@ -2,6 +2,8 @@
 #include <vector>
 #include <sstream>
 #include <algorithm>
+#include <unordered_map>
+#include <variant>
 #include "utils.hpp"
 
 using namespace std;
@@ -18,7 +20,7 @@ class Item
         int count;
 
     public:
-        Item(string item_name="", int item_weight_g=-1, double item_price_e=-1, int item_count=-1) : 
+        Item(string item_name="", int item_weight_g=0, double item_price_e=0, int item_count=0) : 
             name(item_name),
             weight_grams(item_weight_g),
             price_euro(item_price_e),
@@ -44,20 +46,20 @@ istream &operator>>(istream &in, Item &item)
         getline(in, json_item_str);
         
         /*
-            Check if valid json format, if not then ask user to enter json again
+            Check if valid json format, if not set failbit
         */
         size_t name_key_pos = 0;
-        while (
+        if (
             json_item_str[0] != '{' ||
             json_item_str[json_item_str.size() - 1] != '}' ||
 
-            (name_key_pos = json_item_str.find("\"Name\"")) == string::npos ||
-            json_item_str.find("\"Weight\"") == string::npos ||
-            json_item_str.find("\"Price\"") == string::npos ||
-            json_item_str.find("\"Count\"") == string::npos
+            (name_key_pos = json_item_str.find("\"Name\":")) == string::npos ||
+            json_item_str.find("\"Weight\":") == string::npos ||
+            json_item_str.find("\"Price\":") == string::npos ||
+            json_item_str.find("\"Count\":") == string::npos
         ) {
-            cout << "Invalid format. Try again: ";
-            getline(in, json_item_str);
+            in.setstate(ios::failbit);
+            return in;
         }
 
         /*
@@ -94,14 +96,9 @@ istream &operator>>(istream &in, Item &item)
             trim_start_end(key_val_str); // Trim white space from start and enb
             remove_char(key_val_str, '"'); // Remove all quotes
 
-            // Verify key_val has a colon, if not the error
-            size_t col_pos = key_val_str.find(':');
-            if (col_pos == string::npos) {
-                in.setstate(ios::failbit);
-                return in;
-            }
-
+            
             // Add removed commas from name value back to original positions
+            size_t col_pos = key_val_str.find(':');
             size_t name_key = key_val_str.find("Name:");
             if (name_key != string::npos) {
                 for (int i = comma_positions.size() - 1; i >= 0; i--) {
@@ -148,19 +145,23 @@ istream &operator>>(istream &in, Item &item)
         return in;
     }
 
-    cout << "Enter item weight (grams): ";
-    while (!read_num_secure(item.weight_grams) || item.weight_grams < 0) {
-        cout << "Invalid. Try again: ";
-    }
+    using QueryVal = variant<int*, double*>;
+    vector<pair<string, QueryVal>> item_queries = {
+        { "Enter item weight (grams): ", &item.weight_grams },
+        { "Enter item price (euro): ", &item.price_euro },
+        { "Enter item amount: ", &item.count }
+    };
 
-    cout << "Enter item price (euro): ";
-    while (!read_num_secure(item.price_euro) || item.price_euro < 0) {
-        cout << "Invalid. Try again: ";
-    }
+    for (auto &[prompt, var] : item_queries) {
+        cout << prompt;
+        bool ok = visit([&](auto *ptr) {
+            return read_num_secure(*ptr);
+        }, var);
 
-    cout << "Enter item amount: ";
-    while (!read_num_secure(item.count) || item.count < 0) {
-        cout << "Invalid. Try again: ";
+        if (!ok) {
+            in.setstate(ios::failbit);
+            return in;
+        }
     }
 
     return in;
@@ -220,9 +221,10 @@ int main()
         Item new_item(command_name);
         cin >> new_item;
         if (cin.fail()) {
-            cout << "Error" << endl;
-            return 1;
-        }
+            cout << "Invalid input. Try again." << endl;
+            cin.clear();
+            continue;
+        }        
 
         items.push_back(new_item);
     }
