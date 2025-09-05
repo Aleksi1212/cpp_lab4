@@ -182,8 +182,8 @@ ostream &operator<<(ostream &out, const Item &item)
 bool Item::operator<(const Item &item2) const
 {
     if (weight_grams > 0 && item2.weight_grams > 0) {
-        return price_euro / (weight_grams * 1000) <
-            item2.price_euro / (item2.weight_grams * 1000);
+        return price_euro * 1000.0 / weight_grams <
+            item2.price_euro * 1000.0 / item2.weight_grams;
     }
     return false;
 }
